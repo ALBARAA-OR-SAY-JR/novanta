@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Andromeda Beta</title>
+<style>
+:root{--bg:#000;--card:#120d1f;--line:#2a2140;--txt:#f4efff;--mut:#a79bc4;--pink:#ff2fd0;--vio:#8a3dff;--blue:#2f6bff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,Tahoma,sans-serif}
+#app{display:flex;flex-direction:column;height:100%;max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px}
+header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.5px}
+.badge{font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.badge.plus{border-color:var(--vio);color:#e2d4ff;background:rgba(138,61,255,.18)}
+.sp{flex:1}
+button{font:inherit;color:var(--txt);background:transparent;border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:#5a4a86}
+#vm{position:fixed;inset:0;background:#000;z-index:20;display:none;overflow:hidden}
+#vcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vtop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;z-index:2}
+#vtitle{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mut)}
+#vmid{position:absolute;left:0;right:0;top:20%;text-align:center;padding:0 24px;z-index:2}
+#status{font-size:20px;color:var(--txt);letter-spacing:.3px}
+#vtxt{margin-top:14px;font-size:16px;line-height:1.8;color:var(--mut);max-height:30vh;overflow:hidden}
+#vmute{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);width:76px;height:76px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;background:#000;border:0;box-shadow:0 0 30px rgba(170,80,255,.55);z-index:3;transition:box-shadow .25s,border-color .25s}
+#vmute canvas{width:100%;height:100%;border-radius:50%;display:block;transition:opacity .25s,filter .25s}
+#vmute.muted{border-color:#6b5f86;box-shadow:none}
+#vmute.muted canvas{opacity:.45;filter:grayscale(1)}
+#vmute.muted::after{content:"";position:absolute;width:3px;height:60px;background:#ffd2e6;border-radius:2px;transform:rotate(45deg)}
+#vhint{position:absolute;left:0;right:0;bottom:calc(106px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--mut);z-index:2}
+#usage{padding:0 16px 8px;font-size:12px;color:var(--mut)}
+#bar{height:3px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--vio),var(--blue))}
+#msgs{flex:1;overflow-y:auto;padding:8px 14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:10px 14px;border-radius:16px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word;font-size:15px}
+.m.u{align-self:flex-start;background:linear-gradient(135deg,#7a2fe0,#3a55ff);border-bottom-right-radius:4px}
+.m.a{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.err{border-color:#7a2a45;color:#ffc7d9}
+#inp{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));align-items:flex-end}
+#t{flex:1;resize:none;max-height:120px;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font:inherit;outline:none}
+#t:focus{border-color:var(--vio)}
+#mic,#go{width:46px;height:46px;border-radius:50%;padding:0;font-size:18px;flex:none}
+#go{background:linear-gradient(135deg,var(--pink),var(--vio));border:none}
+#mic.on{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,47,208,.25);animation:pl 1.4s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 8px rgba(255,47,208,0)}}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#241a3d;border:1px solid var(--vio);padding:8px 16px;border-radius:10px;font-size:14px;display:none;z-index:9;max-width:90%}
+dialog{background:#0d0916;color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(460px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{margin:0 0 12px;font-size:17px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,select{width:100%;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.6}
+a{color:#b9a3ff}
+header{flex-wrap:nowrap;gap:6px;padding:10px 10px}header h1{font-size:15px;white-space:nowrap}
+header .badge{font-size:11px;padding:2px 7px;white-space:nowrap}
+header button{white-space:nowrap;padding:6px 9px;font-size:13px}
+#tools{display:flex;gap:8px;padding:0 14px 6px;align-items:center}
+#tools select{flex:1;padding:7px 10px}
+#tools button{white-space:nowrap}
+#warn{margin:0 14px 8px;padding:9px 12px;border:1px solid #7a5a2a;background:#2a1d0a;color:#ffd9a0;border-radius:10px;font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <svg width="24" height="24" viewBox="-30 -30 60 60" aria-hidden="true"><defs><linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="-25" y1="-25" x2="25" y2="25"><stop offset="0" stop-color="#ff2fd0"/><stop offset=".5" stop-color="#8a3dff"/><stop offset="1" stop-color="#2f6bff"/></linearGradient></defs><g fill="url(#hg)"><rect x="-5.5" y="-25" width="11" height="25" rx="5"/><rect x="-5.5" y="-25" width="11" height="25" rx="5" transform="rotate(72)"/><rect x="-5.5" y="-25" width="11" height="25" rx="5" transform="rotate(144)"/><rect x="-5.5" y="-25" width="11" height="25" rx="5" transform="rotate(216)"/><rect x="-5.5" y="-25" width="11" height="25" rx="5" transform="rotate(288)"/></g></svg>
+    <h1>Andromeda</h1><span class="badge">Beta</span><span id="plan" class="badge">مجاني</span>
+    <span class="sp"></span>
+    <button id="newChat">جديدة</button>
+    <button id="cfg">الإعدادات</button>
+  </header>
+  <div id="usage" style="display:none"><span id="uText"></span><div id="bar"><div id="fill"></div></div></div>
+  <div id="warn" style="display:none"></div>
+  <div id="tools">
+    <select id="qLang" aria-label="لغة الصوت"></select>
+    <button id="spk" title="قراءة الردود بصوت عالي">&#128266; الصوت شغال</button>
+  </div>
+  <div id="msgs"></div>
+  <div id="inp">
+    <button id="mic" title="محادثة صوتية">&#127908;</button>
+    <textarea id="t" rows="1" placeholder="اكتب رسالتك…"></textarea>
+    <button id="go" title="إرسال">&#10148;</button>
+  </div>
+</div>
+<div id="vm">
+  <canvas id="vcv"></canvas>
+  <div id="vtop"><div id="vtitle">Andromeda</div><button id="vclose">إنهاء</button></div>
+  <div id="vmid"><div id="status">جاهز</div><div id="vtxt"></div></div>
+  <div id="vhint">اضغط على الدايرة عشان تكتم الميكروفون</div>
+  <button id="vmute" aria-label="كتم الميكروفون"><canvas id="vorb" width="152" height="152"></canvas></button>
+</div>
+<div id="toast"></div>
+
+<dialog id="dlg">
+  <h2>الإعدادات</h2>
+  <label>مزوّد الذكاء الاصطناعي</label>
+  <select id="sProv"><option value="gemini">Google Gemini (فيه نسخة مجانية)</option><option value="compat">متوافق مع OpenAI (Groq / OpenRouter)</option></select>
+  <label>مفتاح الـ API</label>
+  <input id="sKey" type="password" placeholder="الصق المفتاح هنا" autocomplete="off">
+  <div class="hint">مفتاح مجاني من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. بيتخزّن على جهازك بس.</div>
+  <label>اسم الموديل</label>
+  <input id="sModel">
+  <div id="baseBox" style="display:none"><label>عنوان الخدمة (Base URL)</label><input id="sBase"></div>
+  <label>الوقت المجاني في اليوم</label>
+  <select id="sFree"><option value="15">15 دقيقة</option><option value="20">20 دقيقة</option><option value="30">30 دقيقة</option></select>
+  <div class="hint">لو ظهر "اسم الموديل غلط"، جرّب gemini-3.8-flash. لغة الصوت من الشريط اللي فوق الشات.</div>
+  <label>كود تفعيل Plus (للتجربة)</label>
+  <div style="display:flex;gap:8px"><input id="sCode" placeholder="الكود"><button id="bCode">فعّل</button></div>
+  <div class="hint">في النسخة التجريبية الدفع غير حقيقي، الكود بيفتح Plus على الجهاز ده بس. كود التجربة: ANDRO-BETA-PLUS</div>
+  <div class="row">
+    <button id="bSave" style="background:linear-gradient(135deg,var(--pink),var(--vio));border:none">حفظ</button>
+    <button id="bFree">ارجع للمجاني</button>
+    <button id="bReset">صفّر وقت النهاردة</button>
+    <button id="bClose">إغلاق</button>
+  </div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DEF={provider:'gemini',key:'',model:'gemini-flash-latest',base:'https://api.groq.com/openai/v1',freeMin:30,lang:'ar-EG',plan:'free',speak:true};
+const LANGS=[['ar-EG','عربي مصري'],['ar-SA','عربي سعودي'],['ar-AE','عربي إماراتي'],['en-US','English (US)'],['en-GB','English (UK)'],['fr-FR','Français'],['es-ES','Español'],['de-DE','Deutsch'],['it-IT','Italiano'],['pt-BR','Português'],['tr-TR','Türkçe'],['ru-RU','Русский'],['ur-PK','اردو'],['hi-IN','हिन्दी'],['id-ID','Bahasa Indonesia'],['zh-CN','中文'],['ja-JP','日本語'],['ko-KR','한국어']];
+const MODEL_DEF={gemini:'gemini-flash-latest',compat:'llama-3.3-70b-versatile'};
+let S=Object.assign({},DEF,LS.get('andro_settings',{}));
+let hist=LS.get('andro_chat',[]);
+let U=LS.get('andro_usage',{day:'',used:0});
+const SYSTEM="You are Andromeda, a friendly and smart AI assistant (beta version). Reply in the same language and dialect the user writes in; if the user writes Egyptian Arabic, answer in natural Egyptian Arabic. Keep answers clear and fairly short because replies may be read aloud: avoid long lists and markdown symbols unless asked. Be honest, say so when you are unsure, and never claim to be human.";
+let state='idle',voiceOn=false,busy=false,rec=null,lastAct=0,muted=false;
+
+function today(){return new Date().toLocaleDateString('en-CA')}
+function checkDay(){if(U.day!==today()){U={day:today(),used:0};LS.set('andro_usage',U)}}
+function limitSec(){return S.plan==='plus'?8*3600:S.freeMin*60}
+function remaining(){checkDay();return limitSec()-U.used}
+function fmt(s){s=Math.max(0,Math.floor(s));const m=Math.floor(s/60),r=s%60;return m+':'+String(r).padStart(2,'0')}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3500)}
+function renderUsage(){
+  const pl=$('plan');pl.textContent=S.plan==='plus'?'Plus':'مجاني';pl.className='badge'+(S.plan==='plus'?' plus':'');
+  const r=remaining();
+  $('uText').textContent=(S.plan==='plus'?'Plus: ':'المجاني: ')+'باقي '+fmt(r)+' النهاردة';
+  $('fill').style.width=Math.max(0,Math.min(100,r/limitSec()*100))+'%';
+}
+function touch(){lastAct=Date.now()}
+setInterval(()=>{
+  if(document.hidden)return;
+  checkDay();
+  if(voiceOn||state!=='idle'||Date.now()-lastAct<45000){U.used+=1;LS.set('andro_usage',U)}
+  renderUsage();
+  if(remaining()<=0&&(voiceOn||state!=='idle')){stopAll();showLimit()}
+},1000);
+function showLimit(){
+  if(showLimit.last&&Date.now()-showLimit.last<5000)return;showLimit.last=Date.now();
+  addMsg('a','خلص وقتك المجاني النهاردة ('+S.freeMin+' دقيقة). هيتجدد بكرة، أو فعّل Plus من الإعدادات وكمّل كلام.',true);
+}
+
+function addMsg(role,text,err){
+  const d=document.createElement('div');d.className='m '+role+(err?' err':'');d.textContent=text;
+  $('msgs').appendChild(d);$('msgs').scrollTop=$('msgs').scrollHeight;
+}
+function renderChat(){$('msgs').innerHTML='';hist.forEach(m=>addMsg(m.role==='user'?'u':'a',m.text))}
+function saveChat(){LS.set('andro_chat',hist.slice(-60))}
+
+function setState(s){
+  state=s;
+  const map={idle:'جاهز',listening:'بيسمعك…',thinking:'بيفكر…',speaking:'بيتكلم…'};
+  $('status').textContent=(muted&&s!=='speaking'&&s!=='thinking')?'الميكروفون مقفول':map[s];
+}
+
+function pickVoice(){
+  const vs=speechSynthesis.getVoices();
+  return vs.find(v=>v.lang.toLowerCase()===S.lang.toLowerCase())||vs.find(v=>v.lang.toLowerCase().startsWith(S.lang.slice(0,2)))||null;
+}
+let spTok=0,noVoiceWarned='';
+function stopSpeaking(){spTok++;try{speechSynthesis.cancel()}catch(e){}}
+function speak(text,done){
+  if(!('speechSynthesis' in window)){done&&done();return}
+  stopSpeaking();const my=spTok;
+  const clean=text.replace(/[*_`#>]/g,'');
+  const chunks=clean.split(/(?<=[.!?؟\n])\s+/).filter(s=>s.trim());
+  const v=pickVoice();
+  if(!v&&noVoiceWarned!==S.lang){noVoiceWarned=S.lang;toast('جهازك مفيهوش صوت للغة دي، فممكن الرد يتقري بصوت غلط أو مايتقريش. ثبّت صوت اللغة من إعدادات الكلام في ويندوز أو الموبايل.')}
+  let i=0;
+  const next=()=>{
+    if(my!==spTok)return;
+    if(i>=chunks.length){done&&done();return}
+    const u=new SpeechSynthesisUtterance(chunks[i++]);u.lang=S.lang;if(v)u.voice=v;
+    u.onstart=()=>{if(my===spTok)setState('speaking')};u.onboundary=()=>{pulse=1};u.onend=next;u.onerror=()=>{if(my===spTok)done&&done()};
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function startListening(){
+  if(!voiceOn||busy)return;
+  if(muted){setState('idle');return}
+  if(!SR){toast('المتصفح ده مش بيدعم الميكروفون. استخدم Chrome أو Edge.');voiceOn=false;updateMic();return}
+  if(remaining()<=0){voiceOn=false;updateMic();showLimit();return}
+  stopSpeaking();
+  let finalText='';
+  rec=new SR();rec.lang=S.lang;rec.interimResults=true;rec.continuous=false;
+  rec.onstart=()=>setState('listening');
+  rec.onresult=e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalText+=r[0].transcript;else interim+=r[0].transcript}
+    $('t').value=finalText||interim;$('vtxt').textContent=finalText||interim;touch();
+  };
+  rec.onerror=e=>{
+    const er=e.error;
+    if(er==='not-allowed'||er==='service-not-allowed'){voiceOn=false;updateMic();toast(inFrame()?'الميكروفون ممنوع جوه المعاينة. افتح الملف أو اللينك في تبويب Chrome لوحده.':'الميكروفون ممنوع. اضغط على القفل جنب العنوان واختار السماح للميكروفون.')}
+    else if(er==='audio-capture'){voiceOn=false;updateMic();toast('مفيش ميكروفون متوصل بالجهاز.')}
+    else if(er==='network'){voiceOn=false;updateMic();toast('التعرف على الصوت محتاج إنترنت شغال.')}
+    else if(er==='language-not-supported'){voiceOn=false;updateMic();toast('اللغة دي مش مدعومة للصوت في متصفحك. جرّب لغة تانية.')}
+  };
+  rec.onend=()=>{
+    rec=null;const txt=finalText.trim();
+    if(voiceOn&&txt&&!muted)send(txt);
+    else if(voiceOn&&!busy)setTimeout(startListening,350);
+    else if(!busy)setState('idle');
+  };
+  try{rec.start()}catch(e){}
+}
+function updateMic(){$('mic').classList.toggle('on',voiceOn);$('vm').style.display=voiceOn?'block':'none';if(voiceOn&&window.resizeGL)resizeGL();if(!voiceOn&&window.stopMeter)stopMeter()}
+function setMuted(m){
+  muted=m;$('vmute').classList.toggle('muted',muted);
+  if(muted){try{rec&&rec.abort()}catch(e){}stopMeter()}
+  else{startMeter();if(voiceOn&&!busy&&state!=='speaking'&&state!=='thinking')startListening()}
+  setState(state);
+}
+function stopAll(){voiceOn=false;updateMic();try{rec&&rec.stop()}catch(e){}stopSpeaking();if(!busy)setState('idle')}
+$('mic').onclick=()=>{
+  if(voiceOn){stopAll();return}
+  muted=false;$('vmute').classList.remove('muted');$('vtxt').textContent='';
+  voiceOn=true;updateMic();touch();startListening();startMeter();
+};
+$('vclose').onclick=()=>stopAll();
+$('vmute').onclick=()=>setMuted(!muted);
+
+function errMsg(e){
+  if(e&&e.code==='nokey')return 'حط مفتاح الـ API في الإعدادات الأول. هات مفتاح مجاني من aistudio.google.com/apikey';
+  if(e&&e.code==='empty')return 'الموديل ما رجّعش رد. جرّب تسأل تاني.';
+  if(e&&e.code===429)return 'الخدمة المجانية زحمة أو حصتها خلصت دلوقتي. جرّب بعد دقيقة.';
+  if(e&&(e.code===400||e.code===401||e.code===403))return 'المفتاح غلط أو مش مفعّل. اتأكد منه في الإعدادات.'+(e.msg?'\n('+e.msg+')':'');
+  if(e&&e.code===404)return 'اسم الموديل غلط. غيّره من الإعدادات.';
+  if(e&&e.code)return 'حصلت مشكلة من الخدمة ('+e.code+').'+(e.msg?'\n'+e.msg:'');
+  return 'مفيش اتصال بالإنترنت أو الخدمة مش بترد.';
+}
+
+async function callModel(){
+  if(!S.key)throw {code:'nokey'};
+  const plus=S.plan==='plus';
+  const maxT=plus?4096:1024,keep=plus?30:8;
+  let msgs=hist.slice(-keep);
+  while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+  if(S.provider==='gemini'){
+    const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(S.model)+':generateContent?key='+encodeURIComponent(S.key);
+    const body={systemInstruction:{parts:[{text:SYSTEM}]},contents:msgs.map(m=>({role:m.role,parts:[{text:m.text}]})),generationConfig:{maxOutputTokens:maxT,temperature:0.8}};
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw {code:r.status,msg:j.error&&j.error.message};
+    const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
+    const t=parts.map(p=>p.text||'').join('').trim();
+    if(!t)throw {code:'empty'};
+    return t;
+  }
+  const base=S.base.replace(/\/+$/,'');
+  const body={model:S.model,max_tokens:maxT,temperature:0.8,messages:[{role:'system',content:SYSTEM}].concat(msgs.map(m=>({role:m.role==='model'?'assistant':'user',content:m.text})))};
+  const r=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.key},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw {code:r.status,msg:j.error&&(j.error.message||j.error)};
+  const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();
+  if(!t)throw {code:'empty'};
+  return t;
+}
+
+async function send(text){
+  text=(text||'').trim();
+  if(!text||busy)return;
+  if(remaining()<=0){stopAll();showLimit();return}
+  touch();addMsg('u',text);$('t').value='';autosize();
+  hist.push({role:'user',text});busy=true;setState('thinking');
+  try{
+    const reply=await callModel();
+    hist.push({role:'model',text:reply});saveChat();addMsg('a',reply);$('vtxt').textContent=reply;busy=false;touch();
+    if(S.speak)speak(reply,()=>{if(voiceOn)startListening();else setState('idle')});
+    else if(voiceOn)startListening();
+    else setState('idle');
+  }catch(e){
+    hist.pop();busy=false;addMsg('a',errMsg(e),true);setState('idle');
+    if(voiceOn){voiceOn=false;updateMic()}
+  }
+}
+$('go').onclick=()=>send($('t').value);
+$('t').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send($('t').value)}});
+function autosize(){const t=$('t');t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px'}
+$('t').addEventListener('input',autosize);
+$('newChat').onclick=()=>{stopAll();hist=[];saveChat();renderChat();toast('محادثة جديدة. الوقت المستخدم النهاردة ما اتغيرش.')};
+
+const dlg=$('dlg');
+function fillDlg(){
+  $('sProv').value=S.provider;$('sKey').value=S.key;$('sModel').value=S.model;$('sBase').value=S.base;
+  $('sFree').value=String(S.freeMin);$('baseBox').style.display=S.provider==='compat'?'block':'none';
+}
+$('cfg').onclick=()=>{fillDlg();dlg.showModal()};
+$('bClose').onclick=()=>dlg.close();
+$('sProv').onchange=()=>{
+  const p=$('sProv').value;
+  if(Object.values(MODEL_DEF).includes($('sModel').value))$('sModel').value=MODEL_DEF[p];
+  $('baseBox').style.display=p==='compat'?'block':'none';
+};
+$('bSave').onclick=()=>{
+  S.provider=$('sProv').value;S.key=$('sKey').value.trim();S.model=$('sModel').value.trim()||MODEL_DEF[S.provider];
+  S.base=$('sBase').value.trim()||DEF.base;S.freeMin=parseInt($('sFree').value,10);
+  LS.set('andro_settings',S);renderUsage();dlg.close();toast('اتحفظ');
+};
+$('bCode').onclick=()=>{
+  if($('sCode').value.trim().toUpperCase()==='ANDRO-BETA-PLUS'){S.plan='plus';LS.set('andro_settings',S);renderUsage();toast('Plus اتفعّل على الجهاز ده')}
+  else toast('الكود غلط');
+};
+$('bFree').onclick=()=>{S.plan='free';LS.set('andro_settings',S);renderUsage();toast('رجعت للمجاني')};
+$('bReset').onclick=()=>{U={day:today(),used:0};LS.set('andro_usage',U);renderUsage();toast('الوقت اتصفّر')};
+
+/* Voice glow: light rising from the bottom of the screen */
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS=`
+precision highp float;
+uniform vec2 u_res;uniform float u_t;uniform float u_env;uniform float u_mute;uniform float u_think;uniform float u_edge;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*noise(p);p=p*2.02+vec2(17.3,9.1);a*=.5;}return v;}
+vec3 pal3(float t){
+  t=fract(t)*4.;
+  vec3 c0=vec3(.95,.12,.72),c1=vec3(.45,.18,.95),c2=vec3(.10,.36,1.),c3=vec3(.30,.12,.80);
+  if(t<1.)return mix(c0,c1,smoothstep(0.,1.,t));
+  if(t<2.)return mix(c1,c2,smoothstep(0.,1.,t-1.));
+  if(t<3.)return mix(c2,c3,smoothstep(0.,1.,t-2.));
+  return mix(c3,c0,smoothstep(0.,1.,t-3.));
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/u_res;
+  float asp=u_res.x/u_res.y;
+  float x=uv.x*asp;
+  float amp=u_env*(1.-.8*u_mute);
+  vec3 col=vec3(0.);
+  for(int i=0;i<3;i++){
+    float fi=float(i);
+    float n=fbm(vec2(x*2.4+fi*3.1,u_t*.22+fi*1.7));
+    float tall=.09+.22*amp;
+    float h=tall*(.5+.95*n)+.02*sin(x*7.+u_t*(.9+fi*.35)+fi*2.1);
+    h*=1.+.25*u_think*sin(x*4.-u_t*3.+fi);
+    float d=uv.y-h;
+    float below=1.-smoothstep(0.,max(h,.02),uv.y);
+    float fill=d<0.?(.28+.72*below):exp(-d*(8.+fi*3.))*.28;
+    float ray=pow(noise(vec2(x*14.+fi*5.,u_t*.4+fi)),1.4);
+    float streak=.45+.9*ray;
+    vec3 c=pal3(uv.x*.9+fi*.28+u_t*.05+n*.5);
+    col+=c*fill*streak*(.62-.12*fi);
+    float crest=exp(-pow(d*60.,2.));
+    col+=vec3(.95,.9,1.)*crest*.25*(1.-fi*.25);
+  }
+  vec2 hp=vec2(.5*asp,0.);
+  col+=vec3(.7,.35,1.)*exp(-length(vec2(x,uv.y)-hp)*4.)*(.15+.3*amp);
+  /* Andromeda speaking: light comes in from all the screen edges */
+  if(u_edge>.003){
+    vec2 px=uv*u_res;
+    float dpx=min(min(px.x,u_res.x-px.x),min(px.y,u_res.y-px.y));
+    float r=dpx/min(u_res.x,u_res.y);
+    vec2 sp=vec2(x,uv.y);
+    vec3 ec=vec3(0.);
+    for(int i=0;i<3;i++){
+      float fi=float(i);
+      float n=fbm(sp*3.2+vec2(fi*3.1,u_t*.3+fi*1.7));
+      float th=(.03+.13*amp)*(.4+1.15*n)*(1.+.12*fi);
+      float fill=exp(-r/th);
+      float ray=pow(noise(sp*vec2(10.,10.)+vec2(fi*5.,u_t*.6)),1.3);
+      vec3 c=pal3((uv.x+uv.y)*.55+fi*.28+u_t*.06+n*.45);
+      ec+=c*fill*(.55+.8*ray)*(.62-.13*fi);
+    }
+    ec+=vec3(.95,.9,1.)*exp(-r*90.)*.1*(.4+amp);
+    col=mix(col,ec,u_edge);
+  }
+  float g=dot(col,vec3(.3,.5,.2));
+  col=mix(col,vec3(g)*vec3(.7,.6,.9),u_mute*.6);
+  col*=1.-.55*u_mute;
+  col=1.-exp(-1.15*col);
+  gl_FragColor=vec4(col,1.);
+}`;
+let mstream=null,actx=null,anal=null,adata=null,micLevel=0,pulse=0;
+async function startMeter(){
+  if(mstream||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    if(!voiceOn||muted){st.getTracks().forEach(k=>k.stop());return}
+    mstream=st;
+    const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();
+    const src=actx.createMediaStreamSource(mstream);anal=actx.createAnalyser();anal.fftSize=512;src.connect(anal);
+    adata=new Uint8Array(anal.fftSize);
+  }catch(e){mstream=null;anal=null}
+}
+function stopMeter(){
+  try{mstream&&mstream.getTracks().forEach(k=>k.stop())}catch(e){}
+  try{actx&&actx.close()}catch(e){}
+  mstream=null;actx=null;anal=null;micLevel=0;
+}
+function readLevel(){
+  if(!anal){micLevel*=.9;return}
+  anal.getByteTimeDomainData(adata);
+  let sum=0;for(let i=0;i<adata.length;i++){const v=(adata[i]-128)/128;sum+=v*v}
+  const target=Math.min(1,Math.sqrt(sum/adata.length)*5);
+  micLevel+=(target-micLevel)*(target>micLevel?.5:.12);
+}
+const vcv=$('vcv');
+let gl=null,GU={},amp=.1,spd=.5,t=0,muteAmt=0,thinkAmt=0,edgeAmt=0,lastF=performance.now();
+try{gl=vcv.getContext('webgl',{antialias:true,alpha:false})}catch(e){gl=null}
+if(gl){
+  const mk=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);return sh};
+  const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,VS));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,FS));
+  gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){gl=null}
+  else{
+    gl.useProgram(pr);
+    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    ['u_res','u_t','u_env','u_mute','u_think','u_edge'].forEach(n=>GU[n]=gl.getUniformLocation(pr,n));
+  }
+}
+if(!gl){$('vm').style.background='linear-gradient(to top,#6a1fd0 0%,#2a1060 18%,#000 45%)'}
+function resizeGL(){
+  if(!gl)return;
+  const d=Math.min(window.devicePixelRatio||1,2);
+  const w=Math.max(2,Math.round(vcv.clientWidth*d)),h=Math.max(2,Math.round(vcv.clientHeight*d));
+  if(vcv.width!==w||vcv.height!==h){vcv.width=w;vcv.height=h}
+  gl.viewport(0,0,vcv.width,vcv.height);
+}
+addEventListener('resize',resizeGL);
+const GT={idle:{a:.12,s:.5},listening:{a:.4,s:1},thinking:{a:.55,s:2.2},speaking:{a:1,s:1.7}};
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-lastF)/1000);lastF=now;
+  if(!voiceOn||!gl)return;
+  const tg=GT[state];amp+=(tg.a-amp)*.06;spd+=(tg.s-spd)*.06;t+=dt*spd*.9;
+  muteAmt+=((muted?1:0)-muteAmt)*.1;thinkAmt+=((state==='thinking'?1:0)-thinkAmt)*.08;edgeAmt+=((state==='speaking'?1:0)-edgeAmt)*.07;
+  let env=amp;
+  pulse*=Math.pow(.02,dt);
+  if(state==='speaking'){const sn=.45+.55*Math.abs(Math.sin(t*3.1)*Math.sin(t*1.7+1));env=.3+.7*Math.max(pulse,sn*.85)}
+  else if(state==='listening'&&!muted&&anal){readLevel();env=.12+.95*micLevel}
+  const tt=(window.FT!==undefined)?window.FT:t;
+  resizeGL();
+  gl.uniform2f(GU.u_res,vcv.width,vcv.height);gl.uniform1f(GU.u_t,tt);gl.uniform1f(GU.u_env,env);
+  gl.uniform1f(GU.u_mute,muteAmt);gl.uniform1f(GU.u_think,thinkAmt);gl.uniform1f(GU.u_edge,edgeAmt);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+requestAnimationFrame(frame);
+
+/* Small living orb = mute button */
+const ob=$('vorb'),ox=ob.getContext('2d');let ot=0,oenv=.2,olast=performance.now();
+function orbFrame(now){
+  requestAnimationFrame(orbFrame);
+  const dt=Math.min(.05,(now-olast)/1000);olast=now;
+  if(!voiceOn)return;
+  let target=.2;
+  if(state==='listening'&&!muted)target=.2+.8*micLevel;
+  else if(state==='speaking')target=.35+.65*Math.max(pulse,.8*Math.abs(Math.sin(ot*3.1)*Math.sin(ot*1.7+1)));
+  else if(state==='thinking')target=.5;
+  oenv+=(target-oenv)*.2;
+  ot+=dt*(muted?.3:(state==='speaking'?1.8:state==='thinking'?2.4:1));
+  const W=ob.width,c=W/2,R=W*.36*(1+.09*oenv),x=ox;
+  x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.filter='none';x.globalAlpha=1;
+  x.fillStyle='#000';x.fillRect(0,0,W,W);
+  x.save();x.shadowColor='rgba(170,80,255,.85)';x.shadowBlur=W*(.1+.12*oenv);x.fillStyle='#6a35e8';
+  x.beginPath();x.arc(c,c,R,0,6.2832);x.fill();x.restore();
+  x.save();x.translate(c,c);x.beginPath();x.arc(0,0,R,0,6.2832);x.clip();
+  x.fillStyle='#6a35e8';x.fillRect(-R,-R,2*R,2*R);
+  const cg=(a,ox_,oy_)=>{const g=x.createConicGradient(a,ox_,oy_);['#ff2fd0','#8a3dff','#2f6bff','#e7d9ff','#ff2fd0'].forEach((col,i)=>g.addColorStop(i/4,col));return g};
+  x.filter='blur('+Math.round(R*.12)+'px)';
+  const ax=Math.cos(ot*.7)*R*.22,ay=Math.sin(ot*.9)*R*.22;
+  x.globalAlpha=.95;x.fillStyle=cg(ot*.9,ax,ay);x.fillRect(-R*1.5,-R*1.5,3*R,3*R);
+  x.globalCompositeOperation='screen';x.globalAlpha=.55;x.fillStyle=cg(-ot*.6+1.2,-ax*.8,-ay*.8);x.fillRect(-R*1.5,-R*1.5,3*R,3*R);
+  x.filter='none';x.globalAlpha=1;x.globalCompositeOperation='lighter';
+  let g=x.createRadialGradient(0,0,0,0,0,R*.75);g.addColorStop(0,'rgba(255,235,255,'+(.3+.3*oenv)+')');g.addColorStop(1,'rgba(255,235,255,0)');
+  x.fillStyle=g;x.fillRect(-R,-R,2*R,2*R);
+  x.globalCompositeOperation='source-over';
+  g=x.createRadialGradient(-R*.4,-R*.45,0,-R*.4,-R*.45,R*.6);g.addColorStop(0,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.fillRect(-R,-R,2*R,2*R);
+  g=x.createRadialGradient(0,0,R*.7,0,0,R);g.addColorStop(0,'rgba(200,170,255,0)');g.addColorStop(1,'rgba(200,170,255,.35)');
+  x.fillStyle=g;x.fillRect(-R,-R,2*R,2*R);
+  x.restore();
+}
+requestAnimationFrame(orbFrame);
+
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+function inFrame(){try{return window.self!==window.top}catch(e){return true}}
+LANGS.forEach(l=>{const o=document.createElement('option');o.value=l[0];o.textContent=l[1];$('qLang').appendChild(o)});
+if(!LANGS.some(l=>l[0]===S.lang))S.lang='ar-EG';
+$('qLang').value=S.lang;
+$('qLang').onchange=()=>{S.lang=$('qLang').value;LS.set('andro_settings',S);stopSpeaking();if(voiceOn){try{rec&&rec.stop()}catch(e){}}toast('لغة الصوت اتغيرت')};
+function renderSpk(){$('spk').innerHTML=S.speak?'&#128266; الصوت شغال':'&#128263; الصوت مقفول'}
+$('spk').onclick=()=>{
+  S.speak=!S.speak;LS.set('andro_settings',S);renderSpk();
+  if(!S.speak&&state==='speaking'){stopSpeaking();if(voiceOn)startListening();else setState('idle')}
+};
+renderSpk();
+(function(){
+  const w=[];
+  if(!SR)w.push('المتصفح ده مش بيدعم الكلام للنص. افتح الصفحة في Chrome أو Edge عشان الميكروفون يشتغل.');
+  if(inFrame())w.push('الصفحة مفتوحة جوه معاينة، والميكروفون بيتمنع هنا. افتحها في تبويب لوحدها في Chrome.');
+  if(w.length){const e=$('warn');e.style.display='block';e.textContent=w.join(' ')}
+})();
+renderChat();renderUsage();
+if(!hist.length)addMsg('a','أهلاً، أنا Andromeda (نسخة تجريبية). اضغط الميكروفون واتكلم معايا، أو اكتب سؤالك. لو دي أول مرة، افتح الإعدادات وحط مفتاح مجاني من Google AI Studio.');
+if(!S.key)setTimeout(()=>toast('أول خطوة: افتح الإعدادات وحط مفتاح الـ API'),800);
+</script>
+</body>
+</html>
