@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novanta — Smart apps for learning, play and everyday life</title>
+<meta name="description" content="Novanta builds AI-powered apps for families, students and gamers: UR Pro, Andromeda, Hi Conversation and Hurufi.">
+<meta name="theme-color" content="#050509">
+<link rel="icon" href="assets/favicon.png">
+<style>
+:root{
+  --bg:#050509;--bg2:#0b0b14;--card:#0e0e1a;--line:rgba(255,255,255,.09);
+  --txt:#f2f1f8;--mut:#a29fba;
+  --mag:#ff2fd0;--vio:#8a3dff;--blu:#2f6bff;
+  --grad:linear-gradient(120deg,var(--mag),var(--vio) 50%,var(--blu));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,"Noto Sans Arabic",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(5,5,9,.72);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:66px}
+nav img.logo{height:20px;width:auto;display:block}
+nav .links{display:flex;gap:22px;margin-inline-start:auto;font-size:15px;color:var(--mut)}
+nav .links a:hover{color:#fff}
+.lang{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.lang:hover{border-color:var(--vio)}
+@media(max-width:700px){nav .links{display:none}nav .lang{margin-inline-start:auto}}
+
+/* hero */
+.hero{position:relative;padding:110px 0 90px;text-align:center;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none}
+.hero::before{width:520px;height:520px;background:var(--vio);top:-220px;left:12%}
+.hero::after{width:460px;height:460px;background:var(--blu);top:-160px;right:8%;opacity:.4}
+.hero .glow{position:absolute;inset:auto 0 -180px 0;height:340px;background:radial-gradient(60% 100% at 50% 100%,rgba(255,47,208,.35),transparent 70%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
+.pill{display:inline-block;padding:6px 16px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--mut);background:rgba(255,255,255,.03)}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.12;font-weight:700;letter-spacing:-.02em;margin:22px auto 20px;max-width:880px}
+h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{font-size:clamp(16px,2vw,20px);color:var(--mut);max-width:640px;margin:0 auto 34px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{padding:13px 26px;border-radius:12px;font-weight:600;font-size:15px;border:1px solid var(--line);transition:.2s}
+.btn.pri{background:var(--grad);border:0;color:#fff;box-shadow:0 10px 40px -10px rgba(138,61,255,.7)}
+.btn.pri:hover{transform:translateY(-2px)}
+.btn.sec:hover{border-color:var(--vio);background:rgba(138,61,255,.08)}
+
+/* sections */
+section{padding:84px 0}
+section.alt{background:var(--bg2);border-block:1px solid var(--line)}
+.eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--vio);font-weight:700}
+html[dir=rtl] .eyebrow{letter-spacing:0}
+h2{font-size:clamp(26px,4vw,40px);margin:10px 0 12px;letter-spacing:-.01em}
+.lead{color:var(--mut);max-width:640px;font-size:17px;margin-bottom:44px}
+
+/* app cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:14px;transition:.25s;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:20px;padding:1px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:.25s;pointer-events:none}
+.card:hover{transform:translateY(-4px)}
+.card:hover::before{opacity:1}
+.tile{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;background:var(--grad);box-shadow:0 10px 30px -10px rgba(138,61,255,.8)}
+.tile.t2{background:linear-gradient(135deg,#6a35e8,#2f6bff)}
+.tile.t3{background:linear-gradient(135deg,#2f6bff,#14b8d4)}
+.tile.t4{background:linear-gradient(135deg,#ff2fd0,#ff7a59)}
+.card h3{font-size:21px}
+.card p{color:var(--mut);font-size:15px;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.chip.live{color:#5be3a1;border-color:rgba(91,227,161,.35);background:rgba(91,227,161,.07)}
+.chip.beta{color:#ffb454;border-color:rgba(255,180,84,.35);background:rgba(255,180,84,.07)}
+.chip.dev{color:#8ab4ff;border-color:rgba(138,180,255,.35);background:rgba(138,180,255,.07)}
+.chip.age{color:#fff;border-color:rgba(255,255,255,.25)}
+.card .go{font-weight:600;font-size:14.5px;color:#cdb8ff}
+.card .go:hover{color:#fff}
+.card .go.off{color:var(--mut);cursor:default}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+.col h3{font-size:14px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+html[dir=rtl] .col h3{letter-spacing:0;font-size:16px}
+.col h3 i{width:10px;height:10px;border-radius:50%;background:var(--grad);display:inline-block}
+.col ul{list-style:none;display:grid;gap:12px}
+.col li{color:var(--mut);font-size:15px;padding-inline-start:18px;position:relative}
+.col li::before{content:"";position:absolute;inset-inline-start:0;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--vio)}
+
+/* ages */
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+th,td{padding:16px 20px;text-align:start;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--mut);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.02)}
+html[dir=rtl] th{letter-spacing:0;font-size:14px}
+tr:last-child td{border-bottom:0}
+td:nth-child(2){white-space:nowrap}
+.tw{overflow-x:auto;border-radius:18px}
+@media(max-width:640px){
+  table,tbody,tr,td{display:block;width:100%}thead{display:none}
+  tr{padding:16px 18px;border-bottom:1px solid var(--line)}tr:last-child{border-bottom:0}
+  td{border:0;padding:2px 0;white-space:normal!important}
+  td:nth-child(1){font-size:17px}td:nth-child(2){color:#cdb8ff;font-weight:600}td:nth-child(3){color:var(--mut);font-size:14px}
+}
+.note{color:var(--mut);font-size:14px;margin-top:16px;max-width:760px}
+
+/* about */
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:44px;align-items:start}
+@media(max-width:820px){.about{grid-template-columns:1fr}}
+.about p{color:var(--mut);font-size:17px;margin-bottom:16px}
+.vals{display:grid;gap:14px}
+.val{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.val b{display:block;margin-bottom:4px;font-size:16px}
+.val span{color:var(--mut);font-size:14.5px}
+
+footer{padding:44px 0;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+footer img{height:16px;opacity:.9}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#top"><img class="logo" src="assets/logo.png" alt="NOVANTA"></a>
+    <div class="links">
+      <a href="#apps" data-i="nav_apps">Apps</a>
+      <a href="#roadmap" data-i="nav_road">Roadmap</a>
+      <a href="#ages" data-i="nav_ages">Age guide</a>
+      <a href="#about" data-i="nav_about">About</a>
+    </div>
+    <button class="lang" id="lang" aria-label="Language">العربية</button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="glow"></div>
+  <div class="wrap">
+    <span class="pill" data-i="pill">AI-powered apps · Made with care</span>
+    <h1><span data-i="h1a">Smart apps</span> <span data-i="h1b" style="background:none;-webkit-text-fill-color:#f2f1f8;color:#f2f1f8">for learning, play and everyday life.</span></h1>
+    <p class="sub" data-i="sub">Novanta builds simple, fast, AI-powered apps for families, students and gamers.</p>
+    <div class="btns">
+      <a class="btn pri" href="#apps" data-i="cta1">Explore our apps</a>
+      <a class="btn sec" href="#roadmap" data-i="cta2">What's coming next</a>
+    </div>
+  </div>
+</header>
+
+<section id="apps">
+  <div class="wrap">
+    <div class="eyebrow" data-i="apps_e">Our apps</div>
+    <h2 data-i="apps_h">Built, launched and in the works</h2>
+    <p class="lead" data-i="apps_l">One company, four apps. Each one is made to be easy to use and genuinely useful.</p>
+    <div class="grid">
+
+      <article class="card">
+        <div class="tile">UR</div>
+        <h3>UR Pro</h3>
+        <div class="chips"><span class="chip live" data-i="st_live">Released</span><span class="chip age" data-i="age_12">Ages 12+</span><span class="chip">Windows</span></div>
+        <p data-i="ur_p">A light browser for gamers that stays out of your game's way, with a Gaming mode, a PC check and a built-in AI assistant.</p>
+        <a class="go" href="https://urpro.online" target="_blank" rel="noopener" data-i="go_site">Visit website →</a>
+      </article>
+
+      <article class="card">
+        <div class="tile t2">A</div>
+        <h3>Andromeda</h3>
+        <div class="chips"><span class="chip beta" data-i="st_beta">Beta</span><span class="chip age" data-i="age_13">Ages 13+</span><span class="chip" data-i="web">Web</span></div>
+        <p data-i="an_p">An AI assistant you can talk to or type with, in many languages, with a live voice mode. Free daily time, with a Plus plan for more.</p>
+        <a class="go" href="andromeda/" data-i="go_beta">Try the beta →</a>
+      </article>
+
+      <article class="card">
+        <div class="tile t3">Hi</div>
+        <h3>Hi Conversation</h3>
+        <div class="chips"><span class="chip dev" data-i="st_dev">In development</span><span class="chip age" data-i="age_hi">Ages 8–12</span><span class="chip" data-i="web_mob">Mobile &amp; PC</span></div>
+        <p data-i="hi_p">An AI English-practice app for school students: talk, read or type, with Arabic help when a student is stuck, stars, and progress tracking.</p>
+        <span class="go off" data-i="soon">Coming soon</span>
+      </article>
+
+      <article class="card">
+        <div class="tile t4">ح</div>
+        <h3 data-i="hu_n">Hurufi</h3>
+        <div class="chips"><span class="chip dev" data-i="st_proto">Prototype</span><span class="chip age" data-i="age_0">Ages 0+</span><span class="chip" data-i="free">Free</span></div>
+        <p data-i="hu_p">A gentle app that helps young children learn to read and write in Arabic and English, through games, songs and real recorded voices.</p>
+        <a class="go" href="https://albaraa-or-say-jr.github.io/hurufi/" target="_blank" rel="noopener" data-i="go_proto">Try the prototype →</a>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="roadmap">
+  <div class="wrap">
+    <div class="eyebrow" data-i="road_e">Roadmap</div>
+    <h2 data-i="road_h">What we're working on</h2>
+    <p class="lead" data-i="road_l">A look at where Novanta is today and where we're heading.</p>
+    <div class="road">
+      <div class="col">
+        <h3><i></i><span data-i="r_now">Now</span></h3>
+        <ul>
+          <li data-i="r1">UR Pro is live on the Microsoft Store</li>
+          <li data-i="r2">Andromeda public beta (web)</li>
+          <li data-i="r3">Hurufi prototype for young learners</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3><i></i><span data-i="r_next">Next</span></h3>
+        <ul>
+          <li data-i="r4">UR Pro update with bookmarks</li>
+          <li data-i="r5">Hi Conversation first version: progress, badges, teacher dashboard and Arabic help</li>
+          <li data-i="r6">Andromeda Free and Plus plans</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3><i></i><span data-i="r_later">Later</span></h3>
+        <ul>
+          <li data-i="r7">Hurufi on Google Play and the App Store</li>
+          <li data-i="r8">Hi Conversation on Google Play, the App Store and PC</li>
+          <li data-i="r9">Andromeda mobile apps</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ages">
+  <div class="wrap">
+    <div class="eyebrow" data-i="ages_e">Age guide</div>
+    <h2 data-i="ages_h">Who each app is for</h2>
+    <p class="lead" data-i="ages_l">A quick guide for parents, teachers and students.</p>
+    <div class="tw">
+    <table>
+      <thead><tr><th data-i="t_app">App</th><th data-i="t_age">Recommended age</th><th data-i="t_what">Good to know</th></tr></thead>
+      <tbody>
+        <tr><td><b>UR Pro</b></td><td data-i="age_12">Ages 12+</td><td data-i="n_ur">Web browser with an AI assistant; no ads.</td></tr>
+        <tr><td><b>Andromeda</b></td><td data-i="age_13">Ages 13+</td><td data-i="n_an">AI chat; answers can be wrong, so double-check important things.</td></tr>
+        <tr><td><b>Hi Conversation</b></td><td data-i="age_hi_l">Ages 8–12 (grades 3–6)</td><td data-i="n_hi">Used with a school; each student has their own time slot.</td></tr>
+        <tr><td><b data-i="hu_n">Hurufi</b></td><td data-i="age_0">Ages 0+</td><td data-i="n_hu">Designed for children with a parent nearby; free, no payments.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note" data-i="ages_note">Official ratings are shown on each store page when an app is published.</p>
+  </div>
+</section>
+
+<section class="alt" id="about">
+  <div class="wrap about">
+    <div>
+      <div class="eyebrow" data-i="ab_e">About Novanta</div>
+      <h2 data-i="ab_h">A new star in everyday apps</h2>
+      <p data-i="ab_p1">Novanta is a technology company that builds apps people actually enjoy using. The name comes from “nova”, the Latin word for new — a star that suddenly shines brighter.</p>
+      <p data-i="ab_p2">We make tools for learning, creating and playing, using AI where it genuinely helps, and keeping everything simple, fast and respectful of the people who use it.</p>
+    </div>
+    <div class="vals">
+      <div class="val"><b data-i="v1">Simple first</b><span data-i="v1d">If it takes a manual, we haven't finished designing it.</span></div>
+      <div class="val"><b data-i="v2">Made for families</b><span data-i="v2d">Clear age guidance, no ads in our apps, and care around children.</span></div>
+      <div class="val"><b data-i="v3">Always improving</b><span data-i="v3d">We ship early, listen, and keep updating.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/logo.png" alt="NOVANTA">
+    <span data-i="foot">© 2026 Novanta. All rights reserved.</span>
+  </div>
+</footer>
+
+<script>
+const T={
+en:{nav_apps:"Apps",nav_road:"Roadmap",nav_ages:"Age guide",nav_about:"About",
+pill:"AI-powered apps · Made with care",h1a:"Smart apps",h1b:"for learning, play and everyday life.",
+sub:"Novanta builds simple, fast, AI-powered apps for families, students and gamers.",cta1:"Explore our apps",cta2:"What's coming next",
+apps_e:"Our apps",apps_h:"Built, launched and in the works",apps_l:"One company, four apps. Each one is made to be easy to use and genuinely useful.",
+st_live:"Released",st_beta:"Beta",st_dev:"In development",st_proto:"Prototype",age_12:"Ages 12+",age_13:"Ages 13+",age_hi:"Ages 8–12",age_hi_l:"Ages 8–12 (grades 3–6)",age_0:"Ages 0+",web:"Web",web_mob:"Mobile & PC",free:"Free",
+ur_p:"A light browser for gamers that stays out of your game's way, with a Gaming mode, a PC check and a built-in AI assistant.",
+an_p:"An AI assistant you can talk to or type with, in many languages, with a live voice mode. Free daily time, with a Plus plan for more.",
+hi_p:"An AI English-practice app for school students: talk, read or type, with Arabic help when a student is stuck, stars, and progress tracking.",
+hu_n:"Hurufi",hu_p:"A gentle app that helps young children learn to read and write in Arabic and English, through games, songs and real recorded voices.",
+go_site:"Visit website →",go_beta:"Try the beta →",go_proto:"Try the prototype →",soon:"Coming soon",
+road_e:"Roadmap",road_h:"What we're working on",road_l:"A look at where Novanta is today and where we're heading.",r_now:"Now",r_next:"Next",r_later:"Later",
+r1:"UR Pro is live on the Microsoft Store",r2:"Andromeda public beta (web)",r3:"Hurufi prototype for young learners",
+r4:"UR Pro update with bookmarks",r5:"Hi Conversation first version: progress, badges, teacher dashboard and Arabic help",r6:"Andromeda Free and Plus plans",
+r7:"Hurufi on Google Play and the App Store",r8:"Hi Conversation on Google Play, the App Store and PC",r9:"Andromeda mobile apps",
+ages_e:"Age guide",ages_h:"Who each app is for",ages_l:"A quick guide for parents, teachers and students.",t_app:"App",t_age:"Recommended age",t_what:"Good to know",
+n_ur:"Web browser with an AI assistant; no ads.",n_an:"AI chat; answers can be wrong, so double-check important things.",n_hi:"Used with a school; each student has their own time slot.",n_hu:"Designed for children with a parent nearby; free, no payments.",
+ages_note:"Official ratings are shown on each store page when an app is published.",
+ab_e:"About Novanta",ab_h:"A new star in everyday apps",
+ab_p1:"Novanta is a technology company that builds apps people actually enjoy using. The name comes from “nova”, the Latin word for new — a star that suddenly shines brighter.",
+ab_p2:"We make tools for learning, creating and playing, using AI where it genuinely helps, and keeping everything simple, fast and respectful of the people who use it.",
+v1:"Simple first",v1d:"If it takes a manual, we haven't finished designing it.",v2:"Made for families",v2d:"Clear age guidance, no ads in our apps, and care around children.",v3:"Always improving",v3d:"We ship early, listen, and keep updating.",
+foot:"© 2026 Novanta. All rights reserved.",btn:"العربية"},
+ar:{nav_apps:"التطبيقات",nav_road:"خارطة الطريق",nav_ages:"الفئات العمرية",nav_about:"من نحن",
+pill:"تطبيقات مدعومة بالذكاء الاصطناعي · مصنوعة بعناية",h1a:"تطبيقات ذكية",h1b:"للتعلّم واللعب والحياة اليومية.",
+sub:"نوفانتا تبني تطبيقات بسيطة وسريعة ومدعومة بالذكاء الاصطناعي للعائلات والطلاب واللاعبين.",cta1:"اكتشف تطبيقاتنا",cta2:"ما القادم",
+apps_e:"تطبيقاتنا",apps_h:"ما أطلقناه وما نعمل عليه",apps_l:"شركة واحدة وأربعة تطبيقات، كل واحد منها سهل الاستخدام ومفيد فعلاً.",
+st_live:"متاح الآن",st_beta:"نسخة تجريبية",st_dev:"قيد التطوير",st_proto:"نموذج أولي",age_12:"من 12 سنة",age_13:"من 13 سنة",age_hi:"من 8 إلى 12 سنة",age_hi_l:"من 8 إلى 12 سنة (الصفوف 3–6)",age_0:"من 0 سنة",web:"ويب",web_mob:"جوال وحاسوب",free:"مجاني",
+ur_p:"متصفح خفيف للاعبين لا يزاحم لعبتك، فيه وضع الألعاب وفحص للجهاز ومساعد ذكاء اصطناعي مدمج.",
+an_p:"مساعد ذكاء اصطناعي تتحدث معه أو تكتب له بلغات كثيرة، مع وضع صوتي مباشر. وقت يومي مجاني وخطة Plus لوقت أطول.",
+hi_p:"تطبيق ذكاء اصطناعي لتدريب طلاب المدارس على الإنجليزية: تحدّث أو اقرأ أو اكتب، مع مساعدة بالعربية عند التعثر، ونجوم وتتبّع للتقدّم.",
+hu_n:"حروفي",hu_p:"تطبيق لطيف يساعد الأطفال الصغار على تعلّم القراءة والكتابة بالعربية والإنجليزية عبر الألعاب والأناشيد وأصوات مسجّلة حقيقية.",
+go_site:"زيارة الموقع ←",go_beta:"جرّب النسخة التجريبية ←",go_proto:"جرّب النموذج الأولي ←",soon:"قريباً",
+road_e:"خارطة الطريق",road_h:"ما نعمل عليه",road_l:"نظرة على مكان نوفانتا اليوم وإلى أين نتجه.",r_now:"الآن",r_next:"التالي",r_later:"لاحقاً",
+r1:"UR Pro متاح على متجر مايكروسوفت",r2:"النسخة التجريبية العامة من أندروميدا (ويب)",r3:"نموذج حروفي الأولي للأطفال",
+r4:"تحديث UR Pro مع الإشارات المرجعية",r5:"النسخة الأولى من Hi Conversation: التقدّم والشارات ولوحة المعلّم والمساعدة بالعربية",r6:"خطتا أندروميدا المجانية وPlus",
+r7:"حروفي على Google Play وApp Store",r8:"Hi Conversation على Google Play وApp Store والحاسوب",r9:"تطبيقات أندروميدا للجوال",
+ages_e:"الفئات العمرية",ages_h:"لمن كل تطبيق؟",ages_l:"دليل سريع للآباء والمعلّمين والطلاب.",t_app:"التطبيق",t_age:"العمر المناسب",t_what:"معلومة مفيدة",
+n_ur:"متصفح مع مساعد ذكاء اصطناعي، بدون إعلانات.",n_an:"محادثة ذكاء اصطناعي؛ قد تخطئ الإجابات، فتأكد من الأمور المهمة.",n_hi:"يُستخدم مع المدرسة، ولكل طالب وقته الخاص.",n_hu:"مصمم للأطفال بحضور أحد الوالدين؛ مجاني وبدون مدفوعات.",
+ages_note:"التصنيفات الرسمية تظهر في صفحة كل تطبيق في المتجر عند نشره.",
+ab_e:"من نحن",ab_h:"نجم جديد في التطبيقات اليومية",
+ab_p1:"نوفانتا شركة تقنية تبني تطبيقات يستمتع الناس باستخدامها فعلاً. الاسم مأخوذ من «nova» اللاتينية بمعنى الجديد، النجم الذي يزداد لمعانه فجأة.",
+ab_p2:"نصنع أدوات للتعلّم والإبداع واللعب، ونستخدم الذكاء الاصطناعي حيث يفيد حقاً، ونبقي كل شيء بسيطاً وسريعاً ومحترماً لمستخدميه.",
+v1:"البساطة أولاً",v1d:"إن احتاج التطبيق إلى دليل استخدام فلم نكمل تصميمه بعد.",v2:"مصنوع للعائلات",v2d:"إرشاد عمري واضح، وبلا إعلانات في تطبيقاتنا، وعناية بالأطفال.",v3:"نتحسّن دائماً",v3d:"نطلق مبكراً، ونستمع، ونواصل التحديث.",
+foot:"© 2026 نوفانتا. جميع الحقوق محفوظة.",btn:"English"}
+};
+const q=document.querySelectorAll('[data-i]');
+function setLang(l){
+  const d=T[l];
+  document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  q.forEach(el=>{const k=el.getAttribute('data-i');if(d[k]!==undefined)el.textContent=d[k]});
+  document.getElementById('lang').textContent=d.btn;
+  document.title=l==='ar'?'نوفانتا — تطبيقات ذكية للتعلّم واللعب والحياة اليومية':'Novanta — Smart apps for learning, play and everyday life';
+  try{localStorage.setItem('novanta_lang',l)}catch(e){}
+}
+document.getElementById('lang').onclick=()=>setLang(document.documentElement.lang==='ar'?'en':'ar');
+let start='en';
+try{start=localStorage.getItem('novanta_lang')||((navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en')}catch(e){}
+if(start==='ar')setLang('ar');
+</script>
+</body>
+</html>
