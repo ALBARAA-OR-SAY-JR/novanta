@@ -20,13 +20,19 @@ body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",system-ui,-app
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
 
+/* hide Google Translate UI */
+body{top:0!important;position:static!important}
+.goog-te-banner-frame,.skiptranslate>iframe,iframe.skiptranslate,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
+#google_translate_element{display:none}
 /* nav */
 nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(5,5,9,.72);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:22px;height:66px}
 nav img.logo{height:20px;width:auto;display:block}
 nav .links{display:flex;gap:22px;margin-inline-start:auto;font-size:15px;color:var(--mut)}
 nav .links a:hover{color:#fff}
-.lang{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+.lang{border:1px solid var(--line);background:#0e0e1a;color:var(--txt);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;max-width:160px}
+.lang option{background:#0e0e1a;color:#f2f1f8}
 .lang:hover{border-color:var(--vio)}
 @media(max-width:700px){nav .links{display:none}nav .lang{margin-inline-start:auto}}
 
@@ -121,14 +127,14 @@ footer img{height:16px;opacity:.9}
 
 <nav>
   <div class="wrap">
-    <a href="#top"><img class="logo" src="assets/logo.png" alt="NOVANTA"></a>
+    <a href="#top" translate="no" class="notranslate"><img class="logo" src="assets/logo.png" alt="NOVANTA"></a>
     <div class="links">
       <a href="#apps" data-i="nav_apps">Apps</a>
       <a href="#roadmap" data-i="nav_road">Roadmap</a>
       <a href="#ages" data-i="nav_ages">Age guide</a>
       <a href="#about" data-i="nav_about">About</a>
     </div>
-    <button class="lang" id="lang" aria-label="Language">العربية</button>
+    <select class="lang notranslate" id="lang" translate="no" aria-label="Language"></select>
   </div>
 </nav>
 
@@ -154,7 +160,7 @@ footer img{height:16px;opacity:.9}
 
       <article class="card">
         <div class="tile">UR</div>
-        <h3>UR Pro</h3>
+        <h3 translate="no" class="notranslate">UR Pro</h3>
         <div class="chips"><span class="chip live" data-i="st_live">Released</span><span class="chip age" data-i="age_12">Ages 12+</span><span class="chip">Windows</span></div>
         <p data-i="ur_p">A light browser for gamers that stays out of your game's way, with a Gaming mode, a PC check and a built-in AI assistant.</p>
         <a class="go" href="https://urpro.online" target="_blank" rel="noopener" data-i="go_site">Visit website →</a>
@@ -162,7 +168,7 @@ footer img{height:16px;opacity:.9}
 
       <article class="card">
         <div class="tile t2">A</div>
-        <h3>Andromeda</h3>
+        <h3 translate="no" class="notranslate">Andromeda</h3>
         <div class="chips"><span class="chip beta" data-i="st_beta">Beta</span><span class="chip age" data-i="age_13">Ages 13+</span><span class="chip" data-i="web">Web</span></div>
         <p data-i="an_p">An AI assistant you can talk to or type with, in many languages, with a live voice mode. Free daily time, with a Plus plan for more.</p>
         <a class="go" href="andromeda/" data-i="go_beta">Try the beta →</a>
@@ -170,7 +176,7 @@ footer img{height:16px;opacity:.9}
 
       <article class="card">
         <div class="tile t3">Hi</div>
-        <h3>Hi Conversation</h3>
+        <h3 translate="no" class="notranslate">Hi Conversation</h3>
         <div class="chips"><span class="chip dev" data-i="st_dev">In development</span><span class="chip age" data-i="age_hi">Ages 8–12</span><span class="chip" data-i="web_mob">Mobile &amp; PC</span></div>
         <p data-i="hi_p">An AI English-practice app for school students: talk, read or type, with Arabic help when a student is stuck, stars, and progress tracking.</p>
         <span class="go off" data-i="soon">Coming soon</span>
@@ -178,7 +184,7 @@ footer img{height:16px;opacity:.9}
 
       <article class="card">
         <div class="tile t4">ح</div>
-        <h3 data-i="hu_n">Hurufi</h3>
+        <h3 data-i="hu_n" translate="no" class="notranslate">Hurufi</h3>
         <div class="chips"><span class="chip dev" data-i="st_proto">Prototype</span><span class="chip age" data-i="age_0">Ages 0+</span><span class="chip" data-i="free">Free</span></div>
         <p data-i="hu_p">A gentle app that helps young children learn to read and write in Arabic and English, through games, songs and real recorded voices.</p>
         <a class="go" href="https://albaraa-or-say-jr.github.io/hurufi/" target="_blank" rel="noopener" data-i="go_proto">Try the prototype →</a>
@@ -231,10 +237,10 @@ footer img{height:16px;opacity:.9}
     <table>
       <thead><tr><th data-i="t_app">App</th><th data-i="t_age">Recommended age</th><th data-i="t_what">Good to know</th></tr></thead>
       <tbody>
-        <tr><td><b>UR Pro</b></td><td data-i="age_12">Ages 12+</td><td data-i="n_ur">Web browser with an AI assistant; no ads.</td></tr>
-        <tr><td><b>Andromeda</b></td><td data-i="age_13">Ages 13+</td><td data-i="n_an">AI chat; answers can be wrong, so double-check important things.</td></tr>
-        <tr><td><b>Hi Conversation</b></td><td data-i="age_hi_l">Ages 8–12 (grades 3–6)</td><td data-i="n_hi">Used with a school; each student has their own time slot.</td></tr>
-        <tr><td><b data-i="hu_n">Hurufi</b></td><td data-i="age_0">Ages 0+</td><td data-i="n_hu">Designed for children with a parent nearby; free, no payments.</td></tr>
+        <tr><td><b translate="no" class="notranslate">UR Pro</b></td><td data-i="age_12">Ages 12+</td><td data-i="n_ur">Web browser with an AI assistant; no ads.</td></tr>
+        <tr><td><b translate="no" class="notranslate">Andromeda</b></td><td data-i="age_13">Ages 13+</td><td data-i="n_an">AI chat; answers can be wrong, so double-check important things.</td></tr>
+        <tr><td><b translate="no" class="notranslate">Hi Conversation</b></td><td data-i="age_hi_l">Ages 8–12 (grades 3–6)</td><td data-i="n_hi">Used with a school; each student has their own time slot.</td></tr>
+        <tr><td><b data-i="hu_n" translate="no" class="notranslate">Hurufi</b></td><td data-i="age_0">Ages 0+</td><td data-i="n_hu">Designed for children with a parent nearby; free, no payments.</td></tr>
       </tbody>
     </table>
     </div>
@@ -265,6 +271,7 @@ footer img{height:16px;opacity:.9}
   </div>
 </footer>
 
+<div id="google_translate_element"></div>
 <script>
 const T={
 en:{nav_apps:"Apps",nav_road:"Roadmap",nav_ages:"Age guide",nav_about:"About",
@@ -317,14 +324,60 @@ function setLang(l){
   const d=T[l];
   document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
   q.forEach(el=>{const k=el.getAttribute('data-i');if(d[k]!==undefined)el.textContent=d[k]});
-  document.getElementById('lang').textContent=d.btn;
   document.title=l==='ar'?'نوفانتا — تطبيقات ذكية للتعلّم واللعب والحياة اليومية':'Novanta — Smart apps for learning, play and everyday life';
-  try{localStorage.setItem('novanta_lang',l)}catch(e){}
 }
-document.getElementById('lang').onclick=()=>setLang(document.documentElement.lang==='ar'?'en':'ar');
-let start='en';
-try{start=localStorage.getItem('novanta_lang')||((navigator.language||'').toLowerCase().startsWith('ar')?'ar':'en')}catch(e){}
-if(start==='ar')setLang('ar');
+/* ---- 100+ languages: English & Arabic are hand-written, the rest use Google Website Translator ---- */
+const LANGS=[["en", "English"], ["ar", "العربية"], ["af", "Afrikaans"], ["sq", "Shqip"], ["am", "አማርኛ"], ["hy", "Հայերեն"], ["az", "Azərbaycan"], ["eu", "Euskara"], ["be", "Беларуская"], ["bn", "বাংলা"], ["bs", "Bosanski"], ["bg", "Български"], ["ca", "Català"], ["ceb", "Cebuano"], ["ny", "Chichewa"], ["zh-CN", "简体中文"], ["zh-TW", "繁體中文"], ["co", "Corsu"], ["hr", "Hrvatski"], ["cs", "Čeština"], ["da", "Dansk"], ["nl", "Nederlands"], ["eo", "Esperanto"], ["et", "Eesti"], ["tl", "Filipino"], ["fi", "Suomi"], ["fr", "Français"], ["fy", "Frysk"], ["gl", "Galego"], ["ka", "ქართული"], ["de", "Deutsch"], ["el", "Ελληνικά"], ["gu", "ગુજરાતી"], ["ht", "Kreyòl ayisyen"], ["ha", "Hausa"], ["haw", "ʻŌlelo Hawaiʻi"], ["iw", "עברית"], ["hi", "हिन्दी"], ["hmn", "Hmong"], ["hu", "Magyar"], ["is", "Íslenska"], ["ig", "Igbo"], ["id", "Bahasa Indonesia"], ["ga", "Gaeilge"], ["it", "Italiano"], ["ja", "日本語"], ["jw", "Basa Jawa"], ["kn", "ಕನ್ನಡ"], ["kk", "Қазақша"], ["km", "ខ្មែរ"], ["rw", "Kinyarwanda"], ["ko", "한국어"], ["ku", "Kurdî"], ["ky", "Кыргызча"], ["lo", "ລາວ"], ["la", "Latina"], ["lv", "Latviešu"], ["lt", "Lietuvių"], ["lb", "Lëtzebuergesch"], ["mk", "Македонски"], ["mg", "Malagasy"], ["ms", "Bahasa Melayu"], ["ml", "മലയാളം"], ["mt", "Malti"], ["mi", "Māori"], ["mr", "मराठी"], ["mn", "Монгол"], ["my", "မြန်မာ"], ["ne", "नेपाली"], ["no", "Norsk"], ["or", "ଓଡ଼ିଆ"], ["ps", "پښتو"], ["fa", "فارسی"], ["pl", "Polski"], ["pt", "Português"], ["pa", "ਪੰਜਾਬੀ"], ["ro", "Română"], ["ru", "Русский"], ["sm", "Gagana Samoa"], ["gd", "Gàidhlig"], ["sr", "Српски"], ["st", "Sesotho"], ["sn", "Shona"], ["sd", "سنڌي"], ["si", "සිංහල"], ["sk", "Slovenčina"], ["sl", "Slovenščina"], ["so", "Soomaali"], ["es", "Español"], ["su", "Basa Sunda"], ["sw", "Kiswahili"], ["sv", "Svenska"], ["tg", "Тоҷикӣ"], ["ta", "தமிழ்"], ["tt", "Татарча"], ["te", "తెలుగు"], ["th", "ไทย"], ["tr", "Türkçe"], ["tk", "Türkmen"], ["uk", "Українська"], ["ur", "اردو"], ["ug", "ئۇيغۇرچە"], ["uz", "Oʻzbek"], ["vi", "Tiếng Việt"], ["cy", "Cymraeg"], ["xh", "isiXhosa"], ["yi", "ייִדיש"], ["yo", "Yorùbá"], ["zu", "isiZulu"]];
+const RTL=new Set(['ar','iw','fa','ur','ps','sd','ug','yi']);
+const OWN=new Set(['en','ar']);
+const sel=document.getElementById('lang');
+LANGS.forEach(([c,n])=>{const o=document.createElement('option');o.value=c;o.textContent=n;sel.appendChild(o)});
+function curTrans(){const m=document.cookie.match(/(?:^|; )googtrans=\/[^\/]*\/([^;]+)/);return m?decodeURIComponent(m[1]):''}
+function setTrans(code){
+  const h=location.hostname,exp='expires=Thu, 01 Jan 1970 00:00:00 GMT;';
+  document.cookie='googtrans=;'+exp+'path=/';
+  document.cookie='googtrans=;'+exp+'path=/;domain='+h;
+  document.cookie='googtrans=;'+exp+'path=/;domain=.'+h;
+  if(code)document.cookie='googtrans=/en/'+code+';path=/';
+}
+function loadTranslator(){
+  window.googleTranslateElementInit=function(){new google.translate.TranslateElement({pageLanguage:'en',autoDisplay:false},'google_translate_element')};
+  const s=document.createElement('script');s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';document.head.appendChild(s);
+}
+function guessLang(){
+  const nav=(navigator.languages&&navigator.languages[0]||navigator.language||'en');
+  const low=nav.toLowerCase();
+  const ok=c=>LANGS.some(l=>l[0]===c)?c:null;
+  if(low==='zh-tw'||low==='zh-hk'||low==='zh-hant')return 'zh-TW';
+  if(low.startsWith('zh'))return 'zh-CN';
+  const b=low.split('-')[0];
+  const alias={he:'iw',fil:'tl',nb:'no',nn:'no',jv:'jw'};
+  return ok(alias[b]||b)||'en';
+}
+sel.onchange=()=>{
+  const c=sel.value;
+  try{localStorage.setItem('novanta_lang',c)}catch(e){}
+  try{sessionStorage.clear()}catch(e){}
+  if(OWN.has(c)){const had=curTrans();setTrans('');if(had){location.reload()}else setLang(c)}
+  else{setTrans(c);location.reload()}
+};
+(function init(){
+  let want=null;try{want=localStorage.getItem('novanta_lang')}catch(e){}
+  if(!want)want=guessLang();
+  if(!LANGS.some(l=>l[0]===want))want='en';
+  sel.value=want;
+  if(OWN.has(want)){
+    if(curTrans()){setTrans('')}
+    setLang(want);
+  }else{
+    if(curTrans()!==want){
+      let tried=false;try{tried=sessionStorage.getItem('nv_try_'+want)}catch(e){}
+      if(!tried){try{sessionStorage.setItem('nv_try_'+want,'1')}catch(e){};setTrans(want);location.reload();return}
+    }
+    document.documentElement.dir=RTL.has(want)?'rtl':'ltr';
+    loadTranslator();
+  }
+})();
 </script>
 </body>
 </html>
