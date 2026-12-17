@@ -185,7 +185,12 @@ function speak(text,done){
     if(my!==spTok)return;
     if(i>=chunks.length){done&&done();return}
     const u=new SpeechSynthesisUtterance(chunks[i++]);u.lang=S.lang;if(v)u.voice=v;
-    u.onstart=()=>{if(my===spTok)setState('speaking')};u.onboundary=()=>{pulse=1};u.onend=next;u.onerror=()=>{if(my===spTok)done&&done()};
+    let fin=false;
+    const go=()=>{if(fin)return;fin=true;clearTimeout(wd);next()};
+    const wd=setTimeout(()=>{if(my===spTok){try{speechSynthesis.cancel()}catch(e){}go()}},Math.max(4000,u.text.length*140));
+    u.onstart=()=>{if(my===spTok)setState('speaking')};u.onboundary=()=>{pulse=1};u.onend=go;
+    u.onerror=ev=>{if(fin)return;fin=true;clearTimeout(wd);if(my===spTok){if(ev&&(ev.error==='interrupted'||ev.error==='canceled'))return;done&&done()}};
+    try{speechSynthesis.resume()}catch(e){}
     speechSynthesis.speak(u);
   };
   next();
@@ -228,7 +233,9 @@ function setMuted(m){
   else{startMeter();if(voiceOn&&!busy&&state!=='speaking'&&state!=='thinking')startListening()}
   setState(state);
 }
-function stopAll(){voiceOn=false;updateMic();try{rec&&rec.stop()}catch(e){}stopSpeaking();if(!busy)setState('idle')}
+function stopAll(){voiceOn=false;updateMic();try{rec&&rec.stop()}catch(e){}stopSpeaking();
+  if(busy){reqGen++;try{curCtl&&curCtl.abort('user')}catch(e){}if(hist.length&&hist[hist.length-1].role==='user')hist.pop();busy=false}
+  setState('idle')}
 $('mic').onclick=()=>{
   if(voiceOn){stopAll();return}
   muted=false;$('vmute').classList.remove('muted');$('vtxt').textContent='';
@@ -239,6 +246,8 @@ $('vmute').onclick=()=>setMuted(!muted);
 
 function errMsg(e){
   if(e&&e.code==='nokey')return 'حط مفتاح الـ API في الإعدادات الأول. هات مفتاح مجاني من aistudio.google.com/apikey';
+  if(e&&e.code==='net')return 'مفيش اتصال بالإنترنت أو الخدمة مش بترد.';
+  if(e&&e.code==='timeout')return 'الخدمة اتأخرت ومردّتش. جرّب تبعت تاني.';
   if(e&&e.code==='empty')return 'الموديل ما رجّعش رد. جرّب تسأل تاني.';
   if(e&&e.code===429)return 'الخدمة المجانية زحمة أو حصتها خلصت دلوقتي. جرّب بعد دقيقة.';
   if(e&&(e.code===400||e.code===401||e.code===403))return 'المفتاح غلط أو مش مفعّل. اتأكد منه في الإعدادات.'+(e.msg?'\n('+e.msg+')':'');
@@ -248,8 +257,15 @@ function errMsg(e){
   return 'مفيش اتصال بالإنترنت أو الخدمة مش بترد.';
 }
 
+let reqGen=0,curCtl=null;
+function fetchT(url,opts,ms){
+  const ctl=new AbortController();curCtl=ctl;
+  const t=setTimeout(()=>ctl.abort('timeout'),ms);
+  return fetch(url,Object.assign({},opts,{signal:ctl.signal})).catch(()=>{throw {code:ctl.signal.aborted?(ctl.signal.reason==='timeout'?'timeout':'cancel'):'net'}}).finally(()=>clearTimeout(t));
+}
 async function callModel(){
   if(!S.key)throw {code:'nokey'};
+  const deadline=Date.now()+40000;
   const plus=S.plan==='plus';
   const maxT=plus?4096:1024,keep=plus?30:8;
   let msgs=hist.slice(-keep);
@@ -265,9 +281,9 @@ async function callModel(){
       for(let attempt=0;attempt<2;attempt++){
         let r,j;
         try{
-          r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+          r=await fetchT(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},15000);
           j=await r.json().catch(()=>({}));
-        }catch(e){lastErr={code:'net'};await wait(1200);continue}
+        }catch(e){if(e&&e.code==='cancel')throw e;lastErr={code:(e&&e.code)||'net'};if(Date.now()>deadline)throw lastErr;await wait(800);continue}
         if(r.ok){
           const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
           const t=parts.map(p=>p.text||'').join('').trim();
@@ -277,14 +293,16 @@ async function callModel(){
         lastErr={code:r.status,msg:j.error&&j.error.message};
         if(r.status===400||r.status===401||r.status===403)throw lastErr;
         if(r.status===404||r.status===429)break;
+        if(Date.now()>deadline)throw lastErr;
         await wait(1200*(attempt+1));
       }
+      if(Date.now()>deadline)throw lastErr;
     }
     throw lastErr;
   }
   const base=S.base.replace(/\/+$/,'');
   const body={model:S.model,max_tokens:maxT,temperature:0.8,messages:[{role:'system',content:SYSTEM}].concat(msgs.map(m=>({role:m.role==='model'?'assistant':'user',content:m.text})))};
-  const r=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.key},body:JSON.stringify(body)});
+  const r=await fetchT(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.key},body:JSON.stringify(body)},30000);
   const j=await r.json().catch(()=>({}));
   if(!r.ok)throw {code:r.status,msg:j.error&&(j.error.message||j.error)};
   const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||'').trim();
@@ -298,14 +316,17 @@ async function send(text){
   if(remaining()<=0){stopAll();showLimit();return}
   touch();addMsg('u',text);$('t').value='';autosize();
   hist.push({role:'user',text});busy=true;setState('thinking');
+  const gen=++reqGen;
   try{
     const reply=await callModel();
+    if(gen!==reqGen){return}
     hist.push({role:'model',text:reply});saveChat();addMsg('a',reply);$('vtxt').textContent=reply;busy=false;touch();
     if(S.speak)speak(reply,()=>{if(voiceOn)startListening();else setState('idle')});
     else if(voiceOn)startListening();
     else setState('idle');
   }catch(e){
-    hist.pop();busy=false;addMsg('a',errMsg(e),true);setState('idle');
+    if(gen!==reqGen)return;
+    hist.pop();busy=false;if(e&&e.code!=='cancel')addMsg('a',errMsg(e),true);setState('idle');
     if(voiceOn){voiceOn=false;updateMic()}
   }
 }
